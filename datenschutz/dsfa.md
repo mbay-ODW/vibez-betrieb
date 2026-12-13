@@ -4,7 +4,7 @@
 |---|---|
 | **Verantwortliche** | VIBEZ Kinder- & Jugendhilfe GmbH, Lustgartenstraße 2, 64711 Erbach (Geschäftsführung: Tobias Naas, Moritz Flick) |
 | **Verarbeitung** | Digitale Tätigkeitsnachweise, Prüfung und Abrechnung ambulanter Hilfen zur Erziehung („VIBEZ Nachweise“) |
-| **Version / Stand** | 0.23 – **Entwurf** vom 13.12.2026 (Geburtsdatum der Klient:innen für den Dateinamen der Rechnung; Sitzung: 48 h Inaktivität, höchstens 30 Tage; technische Betreuung mit dauerhaftem App-Zugang über die Rolle „Technik“; Betrieb als Portainer-Stacks je Dienst, Geheimnisse nur als Dateien unter /srv/vibez/secrets, Dozzle nur lesend über Socket-Proxy; Testumgebung auf demselben Server mit eigener Datenbank und erfundenen Daten; automatisches Ausrollen neuer Versionen; Anmeldung der App über Authelia/LDAP ab 0.3.x; Verwaltungsoberflächen wie bei DRK: LLDAP, Authelia mit 2FA, Portainer, Dozzle, Uptime Kuma – nur Gruppe `vibez-infra_admin`; SSH ohne Tailscale auf Port 5022; Atlas Flex mit 7 Tagen Snapshots; Installation mit KI ausdrücklich erlaubt, solange keine echten Daten; Cloudflare-Konfiguration als begrenzte Ausnahme in T12; eigene Domain `vibez-odenwald.de` für die App, DNS bei Cloudflare; Server bei netcup über Murat als Unterauftragsverarbeiter, App 0.2.6 mit Zwei-Faktor-Anmeldung, Aufbauphase geregelt) |
+| **Version / Stand** | 0.24 – **Entwurf** vom 13.12.2026 (App 0.3.4: Ende der Hilfe entfällt, Ort/Anwesende/Besonderheiten nur Kreis Bergstraße; Geburtsdatum der Klient:innen für den Dateinamen der Rechnung; Sitzung: 48 h Inaktivität, höchstens 30 Tage; technische Betreuung mit dauerhaftem App-Zugang über die Rolle „Technik“; Betrieb als Portainer-Stacks je Dienst, Geheimnisse nur als Dateien unter /srv/vibez/secrets, Dozzle nur lesend über Socket-Proxy; Testumgebung auf demselben Server mit eigener Datenbank und erfundenen Daten; automatisches Ausrollen neuer Versionen; Anmeldung der App über Authelia/LDAP ab 0.3.x; Verwaltungsoberflächen wie bei DRK: LLDAP, Authelia mit 2FA, Portainer, Dozzle, Uptime Kuma – nur Gruppe `vibez-infra_admin`; SSH ohne Tailscale auf Port 5022; Atlas Flex mit 7 Tagen Snapshots; Installation mit KI ausdrücklich erlaubt, solange keine echten Daten; Cloudflare-Konfiguration als begrenzte Ausnahme in T12; eigene Domain `vibez-odenwald.de` für die App, DNS bei Cloudflare; Server bei netcup über Murat als Unterauftragsverarbeiter, App 0.2.6 mit Zwei-Faktor-Anmeldung, Aufbauphase geregelt) |
 | **Erstellt von** | IT-Dienstleister (Murat Bayram) mit technischer Unterstützung; fachliche Angaben von VIBEZ zu bestätigen |
 | **Zu prüfen durch** | Datenschutzbeauftragte:r von VIBEZ (siehe Abschnitt 2.3) |
 | **Freigabe** | Geschäftsführung VIBEZ (Abschnitt 9) |
@@ -87,7 +87,7 @@ Gegenstand ist der **Echtbetrieb** nach [Betriebsarchitektur](../docs/architektu
 ### 3.1 Zweck
 
 1. **Leistungsnachweis**: Dokumentation der erbrachten Fachleistungsstunden je Klient:in und Monat (Datum, Uhrzeit,
-   Tätigkeit, Ort, Anwesende), bestätigt durch die Unterschrift der Klient:in bzw. Sorgeberechtigten.
+   Tätigkeit; beim Kreis Bergstraße zusätzlich Ort, Anwesende, Besonderheiten), bestätigt durch die Unterschrift der Klient:in bzw. Sorgeberechtigten.
 2. **Prüfung** durch die Verwaltung auf Vollständigkeit und Deckung durch die Bewilligung des Jugendamts.
 3. **Abrechnung** gegenüber dem Jugendamt: Rechnung und Tätigkeitsprotokoll im Format des jeweiligen Jugendamts.
 4. **Steuerung**: Auslastung, bewilligte und geleistete Stunden, auslaufende Bewilligungen (Betriebsübersicht der Verwaltung).
@@ -111,8 +111,8 @@ Vollständige Feldliste im [Anhang](#10-anhang-datenfelder).
 | Kategorie | Beispiele | Sensibilität |
 |---|---|---|
 | Identifikation Klient:in | Vor-/Nachname, Geburtsdatum (optional, seit 0.3.3), Aktenzeichen des Jugendamts, Wohnort (optional) | hoch (Sozialdatum) |
-| Hilfe und Bewilligung | Hilfeart (z. B. § 31, § 35a SGB VIII), Jugendamt, Zeitraum, Stundenumfang, Beginn/Ende | hoch; bei § 35a Gesundheitsbezug (Art. 9) |
-| Termine | Datum, Uhrzeit, Dauer, **Freitext** zur Tätigkeit, Ort, Anwesende, Besonderheiten | sehr hoch (Freitext kann Krisen, Gesundheit, Kinderschutz enthalten) |
+| Hilfe und Bewilligung | Hilfeart (z. B. § 31, § 35a SGB VIII), Jugendamt, Bewilligungszeitraum, Stundenumfang, Beginn der Hilfe (nur Kreis Bergstraße) | hoch; bei § 35a Gesundheitsbezug (Art. 9) |
+| Termine | Datum, Uhrzeit, Dauer, **Freitext** zur Tätigkeit; Ort, Anwesende, Besonderheiten nur beim Kreis Bergstraße (seit 0.3.4) | sehr hoch (Freitext kann Krisen, Gesundheit, Kinderschutz enthalten) |
 | Unterschriften | Bild der Unterschrift der Klient:in / Sorgeberechtigten je Termin oder Monat, Vermerk „verweigert“ | hoch (Authentizität) |
 | Jugendamt-Fachkräfte | Namen | gering |
 | Beschäftigte | Name, Benutzername, Rolle, Passwort-Hash, hinterlegte Unterschrift, Zuordnung zu Klient:innen, erbrachte Stunden | mittel (Beschäftigtendaten) |
@@ -135,7 +135,7 @@ flowchart LR
     V -- "PDF-Rechnungen (ZIP)" --> DATEV["Buchhaltung / DATEV"]
 ```
 
-1. Die Pädagog:in meldet sich im Browser an und erfasst je Termin Datum, Uhrzeit, Tätigkeit, Ort und Anwesende. Die
+1. Die Pädagog:in meldet sich im Browser an und erfasst je Termin Datum, Uhrzeit und Tätigkeit (beim Kreis Bergstraße auch Ort und Anwesende). Die
    Klient:in bzw. sorgeberechtigte Person unterschreibt auf dem Display (oder verweigert, das wird vermerkt).
 2. Am Monatsende schickt die Pädagog:in den Nachweis an die Verwaltung (nur wenn vollständig und durch die Bewilligung
    gedeckt).
@@ -497,12 +497,11 @@ Erbach, den ______________ Geschäftsführung: _________________________________
 | | Jugendamt | ja | Rechnungsempfänger |
 | | Fallzuständig im ASD | nein | Freitext (Name der Fachkraft) |
 | | Zuständige Pädagog:in | ja | |
-| | Beginn / Ende der Hilfe | nein | |
-| | Wohnort, WiJu, letzter Hilfeplan | nein | nur für das Formular Kreis Bergstraße |
+| | Beginn der Hilfe, Wohnort, WiJu, letzter Hilfeplan | nein | nur für das Formular Kreis Bergstraße; „Ende der Hilfe“ entfällt seit 0.3.4 (gespeicherte Werte gelöscht) |
 | Bewilligung | Zeitraum, Art (Woche/Monat/Kontingent), Umfang FLS, Zusatzkontingent | ja | |
 | Termin | Datum, von, bis, Stunden | ja | 15-Minuten-Raster |
 | | Tätigkeit | ja | Freitext mit Textbausteinen |
-| | Ort, Anwesende, Besonderheiten | nein | |
+| | Ort, Anwesende, Besonderheiten | nein | nur Kreis Bergstraße (seit 0.3.4); bei anderen Jugendämtern nicht erfasst |
 | | Unterschrift Klient:in bzw. „verweigert“ | je nach Jugendamt | Bild (PNG) |
 | | erfasst von / geändert von / Zeitpunkte | automatisch | |
 | Nachweis | Status, eingereicht/geprüft (wer, wann), Monatsunterschrift | automatisch | |
