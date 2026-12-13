@@ -4,7 +4,7 @@
 |---|---|
 | **Verantwortliche** | VIBEZ Kinder- & Jugendhilfe GmbH, Lustgartenstraße 2, 64711 Erbach (Geschäftsführung: Tobias Naas, Moritz Flick) |
 | **Verarbeitung** | Digitale Tätigkeitsnachweise, Prüfung und Abrechnung ambulanter Hilfen zur Erziehung („VIBEZ Nachweise“) |
-| **Version / Stand** | 0.22 – **Entwurf** vom 13.12.2026 (Sitzung: 48 h Inaktivität, höchstens 30 Tage; technische Betreuung mit dauerhaftem App-Zugang über die Rolle „Technik“; Betrieb als Portainer-Stacks je Dienst, Geheimnisse nur als Dateien unter /srv/vibez/secrets, Dozzle nur lesend über Socket-Proxy; Testumgebung auf demselben Server mit eigener Datenbank und erfundenen Daten; automatisches Ausrollen neuer Versionen; Anmeldung der App über Authelia/LDAP ab 0.3.x; Verwaltungsoberflächen wie bei DRK: LLDAP, Authelia mit 2FA, Portainer, Dozzle, Uptime Kuma – nur Gruppe `vibez-infra_admin`; SSH ohne Tailscale auf Port 5022; Atlas Flex mit 7 Tagen Snapshots; Installation mit KI ausdrücklich erlaubt, solange keine echten Daten; Cloudflare-Konfiguration als begrenzte Ausnahme in T12; eigene Domain `vibez-odenwald.de` für die App, DNS bei Cloudflare; Server bei netcup über Murat als Unterauftragsverarbeiter, App 0.2.6 mit Zwei-Faktor-Anmeldung, Aufbauphase geregelt) |
+| **Version / Stand** | 0.23 – **Entwurf** vom 13.12.2026 (Geburtsdatum der Klient:innen für den Dateinamen der Rechnung; Sitzung: 48 h Inaktivität, höchstens 30 Tage; technische Betreuung mit dauerhaftem App-Zugang über die Rolle „Technik“; Betrieb als Portainer-Stacks je Dienst, Geheimnisse nur als Dateien unter /srv/vibez/secrets, Dozzle nur lesend über Socket-Proxy; Testumgebung auf demselben Server mit eigener Datenbank und erfundenen Daten; automatisches Ausrollen neuer Versionen; Anmeldung der App über Authelia/LDAP ab 0.3.x; Verwaltungsoberflächen wie bei DRK: LLDAP, Authelia mit 2FA, Portainer, Dozzle, Uptime Kuma – nur Gruppe `vibez-infra_admin`; SSH ohne Tailscale auf Port 5022; Atlas Flex mit 7 Tagen Snapshots; Installation mit KI ausdrücklich erlaubt, solange keine echten Daten; Cloudflare-Konfiguration als begrenzte Ausnahme in T12; eigene Domain `vibez-odenwald.de` für die App, DNS bei Cloudflare; Server bei netcup über Murat als Unterauftragsverarbeiter, App 0.2.6 mit Zwei-Faktor-Anmeldung, Aufbauphase geregelt) |
 | **Erstellt von** | IT-Dienstleister (Murat Bayram) mit technischer Unterstützung; fachliche Angaben von VIBEZ zu bestätigen |
 | **Zu prüfen durch** | Datenschutzbeauftragte:r von VIBEZ (siehe Abschnitt 2.3) |
 | **Freigabe** | Geschäftsführung VIBEZ (Abschnitt 9) |
@@ -110,7 +110,7 @@ Vollständige Feldliste im [Anhang](#10-anhang-datenfelder).
 
 | Kategorie | Beispiele | Sensibilität |
 |---|---|---|
-| Identifikation Klient:in | Vor-/Nachname, Aktenzeichen des Jugendamts, Wohnort (optional) | hoch (Sozialdatum) |
+| Identifikation Klient:in | Vor-/Nachname, Geburtsdatum (optional, seit 0.3.3), Aktenzeichen des Jugendamts, Wohnort (optional) | hoch (Sozialdatum) |
 | Hilfe und Bewilligung | Hilfeart (z. B. § 31, § 35a SGB VIII), Jugendamt, Zeitraum, Stundenumfang, Beginn/Ende | hoch; bei § 35a Gesundheitsbezug (Art. 9) |
 | Termine | Datum, Uhrzeit, Dauer, **Freitext** zur Tätigkeit, Ort, Anwesende, Besonderheiten | sehr hoch (Freitext kann Krisen, Gesundheit, Kinderschutz enthalten) |
 | Unterschriften | Bild der Unterschrift der Klient:in / Sorgeberechtigten je Termin oder Monat, Vermerk „verweigert“ | hoch (Authentizität) |
@@ -119,7 +119,7 @@ Vollständige Feldliste im [Anhang](#10-anhang-datenfelder).
 | Abrechnung | Rechnungsnummer, Beträge, Stundensatz, Rechnungsempfänger | mittel |
 | Protokolle | Änderungsprotokoll (wer hat wann was geändert, alte/neue Werte), Zugriffsprotokoll Traefik (IP, Land, Zeit, Pfad; 14 Tage) | mittel |
 
-Bewusst **nicht** erfasst: Geburtsdatum, Anschrift, Telefon, Sorgeberechtigte als Datensatz, Diagnosen, Berichte,
+Bewusst **nicht** erfasst: Anschrift, Telefon, Sorgeberechtigte als Datensatz, Diagnosen, Berichte,
 Hilfeplan-Inhalte, Dokumente/Uploads, Fotos, Standortdaten.
 
 ### 3.4 Ablauf und Datenflüsse
@@ -209,6 +209,11 @@ Verlust geschützt. Die App reduziert Medienbrüche und Fehler, etwa Stunden üb
 - Mit Version 0.2 wurden auf Wunsch von VIBEZ entfernt: Klientenakte (Verlauf, Berichte, Dokumente/Uploads), Geburtsdatum,
   Telefon, Adresse, Sorgeberechtigte, Hilfeplantermine und Notizen. Wohnort, WiJu-Fachkraft und letzter Hilfeplan sind
   **optional** und nur für das Formular des Kreises Bergstraße vorgesehen.
+- Das **Geburtsdatum** ist seit App 0.3.3 wieder erfasst (optional, Entscheidung Murat 13.12.2026). Grund: Das
+  Upload-Portal des Jugendamts verlangt je junger Mensch eine PDF mit dem Dateinamen
+  `Rechnung_FAMILIENNAME_Vorname_tt.mm.jjjj` (Geburtsdatum), damit die Rechnung dem Fall zugeordnet werden kann. Das
+  Geburtsdatum steht nur im Dateinamen, nicht auf Rechnung oder Nachweis, und geht ausschließlich an das zuständige
+  Jugendamt, das es bereits kennt.
 - Termintexte sind Freitext, weil das Formular des Jugendamts eine Beschreibung der Tätigkeit verlangt. Textbausteine
   lenken auf kurze, sachliche Angaben. Schulung: keine Diagnosen oder unnötigen Details (Maßnahme O3).
 - Pädagog:innen sehen standardmäßig nur ihre eigenen Klient:innen. Eine Gesamtliste haben nur die Verwaltungsrollen.
@@ -486,6 +491,7 @@ Erbach, den ______________ Geschäftsführung: _________________________________
 | Bereich | Feld | Pflicht | Bemerkung |
 |---|---|---|---|
 | Klient:in | Vorname, Nachname | ja | |
+| | Geburtsdatum | nein | nur für den Dateinamen der Rechnung (Vorgabe Upload-Portal Jugendamt) |
 | | Aktenzeichen Jugendamt | nein | für Rechnung/Protokoll |
 | | Hilfeart | ja | z. B. „Erziehungsbeistand (§ 30 SGB VIII)“; steht auf der Rechnung |
 | | Jugendamt | ja | Rechnungsempfänger |
