@@ -74,8 +74,8 @@ access_control:
 
 session:
   name: vibez_auth
-  inactivity: 2h
-  expiration: 12h
+  inactivity: 48h               # Entscheidung Murat 13.12.2026 (Diensthandys mit PIN), DSFA R2
+  expiration: 30d               # Höchstdauer einer Sitzung, danach neu anmelden mit 2FA
   remember_me: -1
   cookies:
     - domain: vibez-odenwald.de

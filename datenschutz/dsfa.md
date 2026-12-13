@@ -4,7 +4,7 @@
 |---|---|
 | **Verantwortliche** | VIBEZ Kinder- & Jugendhilfe GmbH, Lustgartenstraße 2, 64711 Erbach (Geschäftsführung: Tobias Naas, Moritz Flick) |
 | **Verarbeitung** | Digitale Tätigkeitsnachweise, Prüfung und Abrechnung ambulanter Hilfen zur Erziehung („VIBEZ Nachweise“) |
-| **Version / Stand** | 0.21 – **Entwurf** vom 18.11.2026 (technische Betreuung mit dauerhaftem App-Zugang über die Rolle „Technik“; Betrieb als Portainer-Stacks je Dienst, Geheimnisse nur als Dateien unter /srv/vibez/secrets, Dozzle nur lesend über Socket-Proxy; Testumgebung auf demselben Server mit eigener Datenbank und erfundenen Daten; automatisches Ausrollen neuer Versionen; Anmeldung der App über Authelia/LDAP ab 0.3.x; Verwaltungsoberflächen wie bei DRK: LLDAP, Authelia mit 2FA, Portainer, Dozzle, Uptime Kuma – nur Gruppe `vibez-infra_admin`; SSH ohne Tailscale auf Port 5022; Atlas Flex mit 7 Tagen Snapshots; Installation mit KI ausdrücklich erlaubt, solange keine echten Daten; Cloudflare-Konfiguration als begrenzte Ausnahme in T12; eigene Domain `vibez-odenwald.de` für die App, DNS bei Cloudflare; Server bei netcup über Murat als Unterauftragsverarbeiter, App 0.2.6 mit Zwei-Faktor-Anmeldung, Aufbauphase geregelt) |
+| **Version / Stand** | 0.22 – **Entwurf** vom 13.12.2026 (Sitzung: 48 h Inaktivität, höchstens 30 Tage; technische Betreuung mit dauerhaftem App-Zugang über die Rolle „Technik“; Betrieb als Portainer-Stacks je Dienst, Geheimnisse nur als Dateien unter /srv/vibez/secrets, Dozzle nur lesend über Socket-Proxy; Testumgebung auf demselben Server mit eigener Datenbank und erfundenen Daten; automatisches Ausrollen neuer Versionen; Anmeldung der App über Authelia/LDAP ab 0.3.x; Verwaltungsoberflächen wie bei DRK: LLDAP, Authelia mit 2FA, Portainer, Dozzle, Uptime Kuma – nur Gruppe `vibez-infra_admin`; SSH ohne Tailscale auf Port 5022; Atlas Flex mit 7 Tagen Snapshots; Installation mit KI ausdrücklich erlaubt, solange keine echten Daten; Cloudflare-Konfiguration als begrenzte Ausnahme in T12; eigene Domain `vibez-odenwald.de` für die App, DNS bei Cloudflare; Server bei netcup über Murat als Unterauftragsverarbeiter, App 0.2.6 mit Zwei-Faktor-Anmeldung, Aufbauphase geregelt) |
 | **Erstellt von** | IT-Dienstleister (Murat Bayram) mit technischer Unterstützung; fachliche Angaben von VIBEZ zu bestätigen |
 | **Zu prüfen durch** | Datenschutzbeauftragte:r von VIBEZ (siehe Abschnitt 2.3) |
 | **Freigabe** | Geschäftsführung VIBEZ (Abschnitt 9) |
@@ -268,9 +268,9 @@ Gestohlene, erratene oder wiederverwendete Passwörter, Phishing.
 *Vertraulichkeit · Schwere: groß · Wahrscheinlichkeit: überschaubar → Risiko mittel*
 
 - ✅ Keine Daten auf dem Gerät gespeichert: keine App-Installation mit Datenhaltung, `Cache-Control: no-store`
-- ✅ Sitzung läuft nach spätestens 12 Stunden ab; sofortige Sperre durch Deaktivieren des Kontos
-- ✅ **M3 Inaktivitäts-Abmeldung** nach 2 Stunden (seit 0.2.5)
-- ⏳ **O1 Geräteregeln** für Pädagog:innen: Bildschirmsperre mit PIN/Biometrie, aktuelles Betriebssystem, keine gemeinsam genutzten Geräte ohne Abmelden, Verlust **sofort** der Verwaltung melden
+- ✅ Sitzung (Authelia) läuft nach spätestens **30 Tagen** ab, danach neue Anmeldung mit zweitem Faktor; sofortige Sperre durch Deaktivieren des Kontos in LLDAP (wirkt nach spätestens 1 Minute)
+- ✅ **M3 Inaktivitäts-Abmeldung** nach **48 Stunden** (Entscheidung Murat, 13.12.2026; vorher 2 h). Begründung: Die Geräte sind Diensthandys mit PIN; der Schutz bei Verlust liegt in Bildschirmsperre (O1) und sofortiger Kontosperre. Das Restrisiko „entsperrtes oder geknacktes Handy mit laufender Sitzung“ steigt dadurch und hängt an O1
+- ⏳ **O1 Geräteregeln** für Pädagog:innen (Voraussetzung für 48 h Inaktivität): Bildschirmsperre mit PIN/Biometrie und **automatischer Sperre nach wenigen Minuten**, aktuelles Betriebssystem, keine gemeinsam genutzten Geräte ohne Abmelden, Verlust **sofort** der Verwaltung melden
 
 *Restrisiko: gering*
 
@@ -421,7 +421,7 @@ liegen als Bild vor.
 |---|---|---|---|
 | M1 | Zwei-Faktor-Anmeldung (TOTP), Pflicht für Verwaltung ✅ | IT (App) | erledigt (0.2.6) |
 | M2 | Passwortregeln ✅; Wechsel des Startpassworts erzwingen ✅ | IT (App) | erledigt (0.2.6) |
-| M3 | Abmeldung bei Inaktivität (2 h) ✅ | IT (App) | erledigt (0.2.5) |
+| M3 | Abmeldung bei Inaktivität (48 h, Höchstdauer 30 Tage; Authelia) ✅ | IT | erledigt (13.12.2026) |
 | M4 | Protokollierung der Vertretungsansicht ✅ + monatliche Stichprobe ⏳ | IT (App) / Verwaltung | vor Echtbetrieb |
 | S1 | Maßnahmen aus der [Sicherheitsanalyse](../docs/sicherheitsanalyse.md#nächste-schritte-nach-priorität) (2FA aller Konten, Domain-Absicherung, Snapshots, Tailscale-ACL) | IT / VIBEZ | vor Echtbetrieb |
 | M5 | Löschkonzept beschlossen; Löschfunktion in der App | VIBEZ / IT | Konzept vor Echtbetrieb, Funktion vor Ablauf der ersten Frist |

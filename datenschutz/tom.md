@@ -8,11 +8,11 @@ Stand 15.11.2026 · Status: ✅ umgesetzt · ⏳ vor Echtbetrieb · ➕ empfohle
 |---|---|
 | **Zutritt:** Rechenzentren von netcup (Nürnberg), Hetzner (DE, nur verschlüsselte Sicherung) und AWS Frankfurt (über MongoDB Atlas) mit Zutrittskontrolle; zertifiziert nach ISO/IEC 27001 (Nachweise der Anbieter ablegen) | ✅ |
 | **Zugang Server:** App nur über den Cloudflare-Tunnel (80/443 zu); SSH nur per Schlüssel auf Port 5022, kein root- und Passwort-Login, `ufw limit` (Ratenbegrenzung); Notzugang über die netcup-Konsole (SCP) mit Passwort im Passwortmanager von VIBEZ | ✅ |
-| **Zugang App:** persönliche Konten, scrypt-Hashes, Anmeldebremse (App, Cloudflare, Traefik), Geo-Block EU/CH, Sitzung max. 12 h, sofortige Sperre beim Deaktivieren | ✅ |
+| **Zugang App:** persönliche Konten, scrypt-Hashes, Anmeldebremse (App, Cloudflare, Traefik), Geo-Block EU/CH, Sitzung (Authelia) höchstens 30 Tage, sofortige Sperre beim Deaktivieren in LLDAP (wirkt nach spätestens 1 Minute) | ✅ |
 | Zwei-Faktor-Anmeldung (Verwaltung Pflicht) | ⏳ M1 |
 | Passwortregeln 12 Zeichen + Sperrliste + nicht der eigene Name | ✅ |
 | Wechsel des Startpassworts erzwingen | ⏳ M2 |
-| Abmeldung bei Inaktivität (2 h); Passwortwechsel beendet alle Sitzungen; „überall abmelden“ | ✅ |
+| Abmeldung bei Inaktivität nach 48 h (Authelia, Entscheidung 13.12.2026; Voraussetzung: Diensthandys mit PIN und automatischer Sperre); Höchstdauer 30 Tage; Deaktivieren des Kontos beendet den Zugang | ✅ |
 | **Zugriff:** Rollen Pädagog:in / Verwaltung; Pädagog:innen standardmäßig nur eigene Klient:innen; serverseitige Prüfung in jeder Route | ✅ |
 | Protokollierung der Vertretungsansicht und fehlgeschlagener Anmeldungen | ✅ |
 | **Datenbank:** Atlas mit IP-Zugriffsliste (nur Server-IP), TLS, Benutzer je Zweck (App: readWrite `vibez`; Backup: `backup`); Admin-Rechte nur befristet | ✅ |

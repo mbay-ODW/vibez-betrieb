@@ -11,7 +11,7 @@ services:
       VN_DEMO: "0"
       VN_SECURE_COOKIE: "1"
       VN_HOSTS: nachweise.vibez-odenwald.de
-      VN_IDLE_MINUTES: "120"
+      VN_IDLE_MINUTES: "2880"   # nur im lokalen Anmeldemodus; mit VN_AUTH=authelia gilt die Sitzung von Authelia
       VN_AUTH: authelia
       VN_GRUPPE_VERWALTUNG: vibez-app_admin
       VN_GRUPPE_PAEDAGOGIK: vibez-app_user
